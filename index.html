@@ -40,7 +40,8 @@
   .slide{position:relative;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
   .slide canvas{width:100%;height:auto;display:block}
   .slide .bar{display:flex;gap:6px;padding:8px;background:#0f0b22;align-items:center}
-  .slide .bar button{padding:7px 10px;font-size:12px;flex:1}
+  .slide .bar button{padding:7px 8px;font-size:12px;flex:1;white-space:nowrap}
+  .slide .bar button.on{background:#c6ff00;color:#111}
   .slide .bar label{margin:0;display:flex;gap:4px;align-items:center;font-size:11px;white-space:nowrap}
   .slide .bar input{width:auto}
   .slide.off canvas{opacity:.25}
@@ -151,6 +152,9 @@
     <input type="file" id="mePhoto" accept="image/*">
     <label>Highlight photos, up to 4 (new "Worth every penny" slide)</label>
     <input type="file" id="hiPhotos" accept="image/*" multiple>
+    <label>Photo dump, up to 9 (new "Photo dump" slide)</label>
+    <input type="file" id="dumpPhotos" accept="image/*" multiple>
+    <div class="hint">Tip: tap <b>📷 Photo</b> on any slide to put your own picture behind it.</div>
     <div class="hint" id="photoNote">No photos added yet.</div>
     <button type="button" id="clearPhotos" style="width:100%;margin-top:8px">Remove photos</button>
 
@@ -258,8 +262,13 @@ function wrap(ctx,text,x,y,{w=700,size=56,color="#fff",maxW=W-200,lh=1.25,maxLin
   out.forEach((l,i)=>ctx.fillText(l,x,y+i*size*lh));
   return out.length*size*lh;
 }
-function bg(ctx,t,i){
+function bg(ctx,t,i,id){
   ctx.fillStyle=t.base; ctx.fillRect(0,0,W,H);
+  const bp=id&&photos.bg[id];
+  if(bp){ const sc=Math.max(W/bp.width,H/bp.height), dw=bp.width*sc, dh=bp.height*sc;
+    ctx.drawImage(bp,(W-dw)/2,(H-dh)/2,dw,dh);
+    const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,t.base+"a6"); g.addColorStop(.5,t.base+"80"); g.addColorStop(1,t.base+"d9");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H); ctx.globalAlpha=.45; }
   const P=[[.15,.12],[.9,.35],[.3,.85],[.85,.9],[.6,.05],[.05,.55]];
   for(let b=0;b<3;b++){
     const p=P[(i+b*2)%P.length], x=p[0]*W, y=p[1]*H, r=(0.55+0.15*((i+b)%3))*W;
@@ -271,6 +280,7 @@ function bg(ctx,t,i){
   ctx.fillStyle="rgba(255,255,255,.035)";
   let seed=i*99+7; const rnd=()=>{seed=(seed*16807)%2147483647; return seed/2147483647;};
   for(let n=0;n<900;n++){ ctx.fillRect(rnd()*W,rnd()*H,2,2); }
+  ctx.globalAlpha=1;
 }
 function chrome(ctx,t,i,total,d){
   // story progress bars
@@ -287,14 +297,14 @@ function pill(ctx,text,y,t){
   ctx.textBaseline="alphabetic"; try{ctx.letterSpacing="0px";}catch(e){}
 }
 // ---------- photos ----------
-const photos = {me:null, hi:[]};      // Image objects
-const photoData = {me:null, hi:[]};   // downscaled data URLs (saved on device)
+const photos = {me:null, hi:[], dump:[], bg:{}};      // Image objects
+const photoData = {me:null, hi:[], dump:[], bg:{}};   // downscaled data URLs (saved on device)
 function imgFromSrc(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; }); }
-async function shrink(file){
+async function shrink(file,m=1000,qual=0.85){
   const url=URL.createObjectURL(file);
-  try{ const i=await imgFromSrc(url); const m=1000, s=Math.min(1,m/Math.max(i.width,i.height));
+  try{ const i=await imgFromSrc(url); const s=Math.min(1,m/Math.max(i.width,i.height));
     const c=document.createElement("canvas"); c.width=Math.round(i.width*s); c.height=Math.round(i.height*s);
-    c.getContext("2d").drawImage(i,0,0,c.width,c.height); return c.toDataURL("image/jpeg",0.85);
+    c.getContext("2d").drawImage(i,0,0,c.width,c.height); return c.toDataURL("image/jpeg",qual);
   } finally { URL.revokeObjectURL(url); }
 }
 function photo(ctx,img,x,y,w,h,r){
@@ -488,6 +498,14 @@ const SLIDES = [
       wrap(ctx,r,(W+240*K)/2,y+ch/2-(r.length>26?10:-18)*K,{w:800,size:52,color:t.text,maxW:W-420,maxLines:2}); y+=ch+36*K; });
     txt(ctx,"Screenshot this. Hold me to it.",W/2,y+80*K,{w:600,size:44,color:t.soft});
   }},
+  {id:"dump", skip:()=>!photos.dump.length, draw(ctx,d,t){
+    pill(ctx,`${d.year} PHOTO DUMP`,H*.13,t);
+    const ps=photos.dump.slice(0,9), n=ps.length, cols=n<=2?1:(n<=4?2:3), rows=Math.ceil(n/cols), gap=24;
+    const x0=90, gw=W-180, top=H*.13+90*K, avail=H-top-(H===1920?200:140);
+    const cw=(gw-gap*(cols-1))/cols, ch=(avail-gap*(rows-1))/rows;
+    ps.forEach((p,k)=>{ const r=Math.floor(k/cols), c=k%cols; const inRow=Math.min(cols,n-r*cols); const off=(gw-(inRow*cw+(inRow-1)*gap))/2;
+      photo(ctx,p,x0+off+c*(cw+gap),top+r*(ch+gap),cw,ch,28); });
+  }},
   {id:"summary", draw(ctx,d,t){
     txt(ctx,`${d.year} IN ONE PAGE`,W/2,H*.15,{w:900,size:70,color:t.text,spacing:3});
     const cand=[["Earned",d.earned&&money(d.earned,d.cur)],["Spent",d.spent&&money(d.spent,d.cur)],["Saved",d.saved&&money(d.saved,d.cur)],["Debt paid",d.debt&&money(d.debt,d.cur)],["Top spend",(d.cats[0]||[])[0]],["Top spot",d.spot],["No-spend days",d.nospend&&String(Math.round(d.nospend))],["Personality",(d.persona||"").replace(/^The /,"")]];
@@ -511,13 +529,18 @@ function build(){
     const el=document.createElement("div"); el.className="slide"; el.dataset.id=s.id;
     const c=document.createElement("canvas"); el.appendChild(c);
     const bar=document.createElement("div"); bar.className="bar";
-    bar.innerHTML=`<label><input type="checkbox" ${state.off[s.id]?"":"checked"}> Use</label><button type="button">Save</button>`;
-    bar.querySelector("input").onchange=e=>{ state.off[s.id]=!e.target.checked; el.classList.toggle("off",!!state.off[s.id]); render(); save(); };
-    bar.querySelector("button").onclick=()=>saveOne(i);
+    bar.innerHTML=`<label><input type="checkbox" class="use" ${state.off[s.id]?"":"checked"}> Use</label><button type="button" class="ph">📷 Photo</button><button type="button" class="sv">Save</button><input type="file" accept="image/*" hidden>`;
+    bar.querySelector(".use").onchange=e=>{ state.off[s.id]=!e.target.checked; el.classList.toggle("off",!!state.off[s.id]); render(); save(); };
+    bar.querySelector(".sv").onclick=()=>saveOne(i);
+    const fi=bar.querySelector("input[type=file]"), pb=bar.querySelector(".ph");
+    pb.onclick=()=>{ if(photos.bg[s.id]){ delete photos.bg[s.id]; delete photoData.bg[s.id]; savePhotos(); syncPhotoBtns(); photoNote(); render(); } else fi.click(); };
+    fi.onchange=async e=>{ const x=e.target.files[0]; if(!x) return; const u=await shrink(x,1100,0.8);
+      photoData.bg[s.id]=u; photos.bg[s.id]=await imgFromSrc(u); e.target.value=""; savePhotos(); syncPhotoBtns(); photoNote(); render(); };
     el.appendChild(bar); g.appendChild(el); canvases[i]=c;
     el.classList.toggle("off",!!state.off[s.id]);
   });
 }
+function syncPhotoBtns(){ document.querySelectorAll(".slide").forEach(el=>{ const b=el.querySelector(".ph"); if(b){ const on=!!photos.bg[el.dataset.id]; b.textContent=on?"✕ Photo":"📷 Photo"; b.classList.toggle("on",on); } }); }
 function render(){
   H = state.size==="post"?1350:1920; K = state.size==="post"?0.72:1;
   const d=data(), t=THEMES[state.theme];
@@ -526,7 +549,7 @@ function render(){
   SLIDES.forEach((s,i)=>{
     const c=canvases[i]; c.width=W; c.height=H; const ctx=c.getContext("2d");
     const pos=Math.max(0,active.indexOf(i));
-    bg(ctx,t,i); chrome(ctx,t,pos,Math.max(active.length,1),d);
+    bg(ctx,t,i,s.id); chrome(ctx,t,pos,Math.max(active.length,1),d);
     try{ s.draw(ctx,d,t); }catch(e){ console.error(e); }
   });
   $("#count").textContent=`${active.length} slides ready`;
@@ -693,12 +716,17 @@ $("#csv").addEventListener("change",async e=>{
 });
 
 const PKEY="moneyWrapped2026photos";
-function savePhotos(){ try{ localStorage.setItem(PKEY,JSON.stringify(photoData)); }catch(e){} }
-function photoNote(){ const n=photos.hi.length; $("#photoNote").textContent = (photos.me?"Cover photo added. ":"") + (n?`${n} highlight photo${n>1?"s":""} added.`:"") || "No photos added yet."; if(!photos.me&&!n) $("#photoNote").textContent="No photos added yet."; }
+function savePhotos(){ if(!savePhotosSafe()) setTimeout(()=>{ const n=$("#photoNote"); if(n) n.textContent+=" (Too many photos to keep after you close the page, but they'll still download fine.)"; },50); }
+function savePhotosSafe(){ try{ localStorage.setItem(PKEY,JSON.stringify(photoData)); return true; }catch(e){ return false; } }
+function photoNote(){ const n=photos.hi.length, dn=photos.dump.length, bn=Object.keys(photos.bg).length, parts=[];
+  if(photos.me) parts.push("Cover photo added."); if(n) parts.push(`${n} highlight photo${n>1?"s":""}.`); if(dn) parts.push(`${dn} photo dump photo${dn>1?"s":""}.`); if(bn) parts.push(`${bn} slide background${bn>1?"s":""}.`);
+  $("#photoNote").textContent = parts.length?parts.join(" "):"No photos added yet."; }
 async function loadPhotos(){
   try{ const s=JSON.parse(localStorage.getItem(PKEY)||"null"); if(!s) return;
     if(s.me){ photoData.me=s.me; photos.me=await imgFromSrc(s.me); }
     for(const u of (s.hi||[]).slice(0,4)){ photoData.hi.push(u); photos.hi.push(await imgFromSrc(u)); }
+    for(const u of (s.dump||[]).slice(0,9)){ photoData.dump.push(u); photos.dump.push(await imgFromSrc(u)); }
+    for(const [k,u] of Object.entries(s.bg||{})){ photoData.bg[k]=u; photos.bg[k]=await imgFromSrc(u); }
   }catch(e){}
 }
 $("#mePhoto").addEventListener("change",async e=>{ e.stopPropagation(); const fl=e.target.files[0]; if(!fl) return;
@@ -707,12 +735,16 @@ $("#hiPhotos").addEventListener("change",async e=>{ e.stopPropagation(); const f
   photoData.hi=[]; photos.hi=[];
   for(const x of fl){ const u=await shrink(x); photoData.hi.push(u); photos.hi.push(await imgFromSrc(u)); }
   e.target.value=""; savePhotos(); photoNote(); render(); });
-$("#clearPhotos").onclick=()=>{ photos.me=null; photos.hi=[]; photoData.me=null; photoData.hi=[]; savePhotos(); photoNote(); render(); };
+$("#dumpPhotos").addEventListener("change",async e=>{ e.stopPropagation(); const fl=[...e.target.files].slice(0,9); if(!fl.length) return;
+  photoData.dump=[]; photos.dump=[];
+  for(const x of fl){ const u=await shrink(x,800,0.8); photoData.dump.push(u); photos.dump.push(await imgFromSrc(u)); }
+  e.target.value=""; savePhotos(); photoNote(); render(); });
+$("#clearPhotos").onclick=()=>{ photos.me=null; photos.hi=[]; photos.dump=[]; photos.bg={}; photoData.me=null; photoData.hi=[]; photoData.dump=[]; photoData.bg={}; savePhotos(); photoNote(); syncPhotoBtns(); render(); };
 
 let tmr; f.addEventListener("input",e=>{ if(state.demo && e.target.type!=="file"){ state.demo=false; state.csv=null; } clearTimeout(tmr); tmr=setTimeout(()=>{ render(); save(); },120); });
 f.addEventListener("change",()=>{ render(); save(); });
 load(); syncUI(); build();
-loadPhotos().then(()=>{ photoNote(); render(); });
+loadPhotos().then(()=>{ photoNote(); syncPhotoBtns(); render(); });
 (document.fonts && document.fonts.load ? Promise.all(["900 100px Poppins","700 100px Poppins","600 100px Poppins","800 100px Poppins"].map(x=>document.fonts.load(x))) : Promise.resolve()).then(render, render);
 render();
 </script>
