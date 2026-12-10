@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My 2026 Money Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0e0a1f;--panel:#1a1433;--line:#2e2654;--text:#f4f1ff;--muted:#a59fc4;--accent:#c6ff00;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+  header{padding:22px 20px 8px;text-align:center}
+  header h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.5px}
+  header h1 span{background:linear-gradient(90deg,#c6ff00,#00d4ff,#f107a3);-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+  .wrap{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:20px;padding:16px 20px 40px;max-width:1300px;margin:0 auto}
+  @media(max-width:860px){.wrap{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .panel h2{font-size:15px;margin:18px 0 10px;color:var(--accent);text-transform:uppercase;letter-spacing:1px}
+  .panel h2:first-child{margin-top:0}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+  input,select,textarea{width:100%;background:#0f0b22;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}
+  input:focus,select:focus,textarea:focus{outline:2px solid #7b2ff7;border-color:transparent}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cat{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:8px}
+  .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .theme{border:2px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:12px;cursor:pointer;background:#0f0b22}
+  .theme.on{border-color:var(--accent)}
+  .sw{height:26px;border-radius:8px;margin-bottom:6px}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1}
+  button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;background:#2e2654;color:var(--text)}
+  button.on{background:var(--accent);color:#111}
+  button.primary{background:linear-gradient(90deg,#c6ff00,#7dffb3);color:#111;width:100%;font-size:16px;margin-top:14px}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+  .slide{position:relative;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .slide canvas{width:100%;height:auto;display:block}
+  .slide .bar{display:flex;gap:6px;padding:8px;background:#0f0b22;align-items:center}
+  .slide .bar button{padding:7px 10px;font-size:12px;flex:1}
+  .slide .bar label{margin:0;display:flex;gap:4px;align-items:center;font-size:11px;white-space:nowrap}
+  .slide .bar input{width:auto}
+  .slide.off canvas{opacity:.25}
+  .note{background:#0f0b22;border:1px dashed var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);margin-bottom:14px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 80px}
+  #jump{display:none;position:fixed;left:16px;right:16px;bottom:16px;z-index:9;background:linear-gradient(90deg,#c6ff00,#7dffb3);color:#111;text-align:center;font-weight:800;padding:14px;border-radius:14px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  @media(max-width:860px){#jump{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1>My <span>Money Wrapped</span></h1>
+  <p>Type in your numbers. Your slides update live. Download and post.</p>
+</header>
+
+<div class="wrap">
+  <form class="panel" id="f" onsubmit="return false">
+    <h2>1. Style</h2>
+    <div class="themes" id="themes"></div>
+    <label>Size</label>
+    <div class="seg" id="sizes">
+      <button type="button" data-s="story" class="on">Story 9:16</button>
+      <button type="button" data-s="post">Post 4:5</button>
+    </div>
+    <div class="row">
+      <div><label>Year</label><input name="year" value="2026"></div>
+      <div><label>Currency</label>
+        <select name="cur"><option>USD</option><option>CAD</option><option>GBP</option><option>EUR</option><option>AUD</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>Your name</label><input name="name" value="Jasmine"></div>
+      <div><label>Handle (optional)</label><input name="handle" placeholder="@yourname"></div>
+    </div>
+
+    <h2>2. The big numbers</h2>
+    <div class="row">
+      <div><label>Total earned</label><input name="earned" inputmode="decimal" value="58400"></div>
+      <div><label>Total spent</label><input name="spent" inputmode="decimal" value="49150"></div>
+    </div>
+    <div class="row">
+      <div><label>Saved this year</label><input name="saved" inputmode="decimal" value="6200"></div>
+      <div><label>Savings goal</label><input name="goal" inputmode="decimal" value="8000"></div>
+    </div>
+    <div class="row">
+      <div><label>Debt paid off</label><input name="debt" inputmode="decimal" value="4300"></div>
+      <div><label>Side hustle income</label><input name="side" inputmode="decimal" value="3150"></div>
+    </div>
+    <div class="row">
+      <div><label>No-spend days</label><input name="nospend" inputmode="numeric" value="47"></div>
+      <div><label>Bills paid on time</label><input name="bills" inputmode="numeric" value="96"></div>
+    </div>
+
+    <h2>3. Top spending categories</h2>
+    <div id="cats"></div>
+
+    <h2>4. Months</h2>
+    <div class="row">
+      <div><label>Spendiest month</label><input name="hiM" value="December"></div>
+      <div><label>Amount</label><input name="hiA" inputmode="decimal" value="5820"></div>
+    </div>
+    <div class="row">
+      <div><label>Lowest month</label><input name="loM" value="February"></div>
+      <div><label>Amount</label><input name="loA" inputmode="decimal" value="3110"></div>
+    </div>
+
+    <h2>5. The story</h2>
+    <label>Biggest money win</label>
+    <input name="win" value="Paid off my credit card for good">
+    <label>Money personality</label>
+    <select name="persona"></select>
+    <label>2027 money goal</label>
+    <input name="goal27" value="Save $10K and take a debt-free trip">
+
+    <button type="button" class="primary" id="dlAll">Download all slides</button>
+    <div class="hint">On iPhone: tap a slide's Save button, then "Save Image". Uncheck any slide you don't want.</div>
+    <button type="button" id="reset" style="width:100%;margin-top:10px">Clear sample numbers</button>
+  </form>
+
+  <section>
+    <div class="note">Sample numbers are filled in so you can see how it looks. Replace them with yours. Everything stays on your device and nothing is uploaded.</div>
+    <div class="toolbar"><strong id="count"></strong><span class="hint">Tip: pull your totals from your bank app or budget tracker.</span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+<a id="jump" href="#grid">See my slides ↓</a>
+<footer>Personal use only. Not financial advice.</footer>
+
+<script>
+const THEMES = {
+  holo:  {name:"Holo",   base:"#120a2e", blobs:["#7b2ff7","#f107a3","#00d4ff"], text:"#ffffff", soft:"rgba(255,255,255,.72)", accent:"#c6ff00", card:"rgba(255,255,255,.10)"},
+  money: {name:"Cash",   base:"#03140c", blobs:["#00c853","#1de9b6","#c6ff00"], text:"#ffffff", soft:"rgba(255,255,255,.75)", accent:"#ffe14d", card:"rgba(255,255,255,.10)"},
+  glam:  {name:"Glam",   base:"#2a0518", blobs:["#ff4fa3","#ff9a62","#b46cff"], text:"#ffffff", soft:"rgba(255,255,255,.78)", accent:"#fff1a8", card:"rgba(255,255,255,.12)"}
+};
+const PERSONAS = {
+  "The Planner":"Every dollar had a job. Spreadsheets fear you.",
+  "The Saver":"You stacked it quietly and it shows.",
+  "The Hustler":"More income streams than a river delta.",
+  "The Comeback":"Rough start, strong finish. Respect.",
+  "The Treat-Yourselfer":"You enjoyed your money and the receipts prove it.",
+  "The Debt Slayer":"You came for your balances and won."
+};
+const DEFAULT_CATS = [["Rent",18600],["Groceries",6240],["Eating out",3980],["Shopping",3310],["Car",2870]];
+let state = {theme:"holo", size:"story", off:{}};
+
+const $ = s => document.querySelector(s);
+const f = $("#f");
+
+// build theme pickers, categories, personas
+for (const [k,t] of Object.entries(THEMES)) {
+  const d = document.createElement("div");
+  d.className = "theme"; d.dataset.k = k;
+  d.innerHTML = `<div class="sw" style="background:linear-gradient(120deg,${t.blobs.join(",")})"></div>${t.name}`;
+  d.onclick = () => { state.theme = k; syncUI(); render(); save(); };
+  $("#themes").appendChild(d);
+}
+for (let i=0;i<5;i++){
+  const r = document.createElement("div"); r.className="cat";
+  r.innerHTML = `<input name="c${i}n" placeholder="Category ${i+1}"><input name="c${i}a" inputmode="decimal" placeholder="Amount">`;
+  $("#cats").appendChild(r);
+  f[`c${i}n`].value = DEFAULT_CATS[i][0]; f[`c${i}a`].value = DEFAULT_CATS[i][1];
+}
+for (const p of Object.keys(PERSONAS)) { const o=document.createElement("option"); o.textContent=p; f.persona.appendChild(o); }
+f.persona.value = "The Debt Slayer";
+document.querySelectorAll("#sizes button").forEach(b => b.onclick = () => { state.size=b.dataset.s; syncUI(); render(); save(); });
+
+function syncUI(){
+  document.querySelectorAll(".theme").forEach(d => d.classList.toggle("on", d.dataset.k===state.theme));
+  document.querySelectorAll("#sizes button").forEach(b => b.classList.toggle("on", b.dataset.s===state.size));
+}
+
+// ---------- data ----------
+const num = v => { const n = parseFloat(String(v||"").replace(/[^0-9.\-]/g,"")); return isFinite(n)?n:0; };
+function data(){
+  const g = n => f[n].value.trim();
+  const cats = [];
+  for (let i=0;i<5;i++){ const n=g(`c${i}n`), a=num(g(`c${i}a`)); if(n && a>0) cats.push([n,a]); }
+  cats.sort((a,b)=>b[1]-a[1]);
+  return {year:g("year")||"2026", cur:g("cur"), name:g("name"), handle:g("handle"),
+    earned:num(g("earned")), spent:num(g("spent")), saved:num(g("saved")), goal:num(g("goal")),
+    debt:num(g("debt")), side:num(g("side")), nospend:num(g("nospend")), bills:num(g("bills")),
+    cats, hiM:g("hiM"), hiA:num(g("hiA")), loM:g("loM"), loA:num(g("loA")),
+    win:g("win"), persona:g("persona"), goal27:g("goal27")};
+}
+function money(n, cur){
+  try { return new Intl.NumberFormat(undefined,{style:"currency",currency:cur,maximumFractionDigits:0}).format(n); }
+  catch(e){ return "$"+Math.round(n).toLocaleString(); }
+}
+
+// ---------- drawing helpers ----------
+let W=1080, H=1920, K=1;
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);} else {ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();} }
+function font(ctx,w,size){ ctx.font = `${w} ${Math.round(size)}px Poppins, system-ui, sans-serif`; }
+function fit(ctx,text,w,size,maxW){ let s=size; font(ctx,w,s); while(ctx.measureText(text).width>maxW && s>20){ s-=4; font(ctx,w,s);} return s; }
+function txt(ctx,text,x,y,{w=700,size=48,color="#fff",align="center",maxW=W-160,spacing=0}={}){
+  size *= K; fit(ctx,text,w,size,maxW);
+  ctx.fillStyle=color; ctx.textAlign=align; ctx.textBaseline="alphabetic";
+  try{ ctx.letterSpacing = spacing+"px"; }catch(e){}
+  ctx.fillText(text,x,y);
+  try{ ctx.letterSpacing = "0px"; }catch(e){}
+}
+function wrap(ctx,text,x,y,{w=700,size=56,color="#fff",maxW=W-200,lh=1.25,maxLines=4}={}){
+  size*=K; font(ctx,w,size); ctx.fillStyle=color; ctx.textAlign="center";
+  const words=String(text).split(/\s+/); const lines=[]; let line="";
+  for(const wd of words){ const t=line?line+" "+wd:wd; if(ctx.measureText(t).width>maxW && line){lines.push(line); line=wd;} else line=t; }
+  if(line) lines.push(line);
+  const out = lines.slice(0,maxLines);
+  out.forEach((l,i)=>ctx.fillText(l,x,y+i*size*lh));
+  return out.length*size*lh;
+}
+function bg(ctx,t,i){
+  ctx.fillStyle=t.base; ctx.fillRect(0,0,W,H);
+  const P=[[.15,.12],[.9,.35],[.3,.85],[.85,.9],[.6,.05],[.05,.55]];
+  for(let b=0;b<3;b++){
+    const p=P[(i+b*2)%P.length], x=p[0]*W, y=p[1]*H, r=(0.55+0.15*((i+b)%3))*W;
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,t.blobs[b]+"cc"); g.addColorStop(.55,t.blobs[b]+"33"); g.addColorStop(1,t.blobs[b]+"00");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  }
+  // soft grain
+  ctx.fillStyle="rgba(255,255,255,.035)";
+  let seed=i*99+7; const rnd=()=>{seed=(seed*16807)%2147483647; return seed/2147483647;};
+  for(let n=0;n<900;n++){ ctx.fillRect(rnd()*W,rnd()*H,2,2); }
+}
+function chrome(ctx,t,i,total,d){
+  // story progress bars
+  const pad=40, gap=10, bw=(W-pad*2-gap*(total-1))/total;
+  for(let s=0;s<total;s++){ ctx.fillStyle = s<=i ? "rgba(255,255,255,.95)" : "rgba(255,255,255,.3)"; rr(ctx,pad+s*(bw+gap),34,bw,8,4); ctx.fill(); }
+  txt(ctx,`${d.year} MONEY WRAPPED`,pad,110,{w:800,size:30,color:t.soft,align:"left",spacing:4});
+  if(d.handle) txt(ctx,d.handle,W/2,H-60,{w:600,size:32,color:t.soft});
+}
+function pill(ctx,text,y,t){
+  font(ctx,800,34*K); try{ctx.letterSpacing="3px";}catch(e){}
+  const w=ctx.measureText(text).width+70, h=72*K;
+  ctx.fillStyle=t.accent; rr(ctx,(W-w)/2,y-h/2,w,h,h/2); ctx.fill();
+  ctx.fillStyle="#111"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(text,W/2,y+2);
+  ctx.textBaseline="alphabetic"; try{ctx.letterSpacing="0px";}catch(e){}
+}
+function card(ctx,x,y,w,h,t){ ctx.fillStyle=t.card; rr(ctx,x,y,w,h,36); ctx.fill(); ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.lineWidth=2; ctx.stroke(); }
+
+// ---------- slides ----------
+const SLIDES = [
+  {id:"cover", draw(ctx,d,t){
+    const y=H*.36;
+    txt(ctx,d.name?`${d.name}'s`:"My",W/2,y,{w:700,size:64,color:t.soft});
+    txt(ctx,d.year,W/2,y+260*K,{w:900,size:300,color:t.text});
+    txt(ctx,"MONEY",W/2,y+400*K,{w:900,size:150,color:t.accent,spacing:6});
+    txt(ctx,"WRAPPED",W/2,y+540*K,{w:900,size:150,color:t.text,spacing:6});
+    txt(ctx,"Let's see where it all went  →",W/2,y+700*K,{w:600,size:42,color:t.soft});
+  }},
+  {id:"earned", draw(ctx,d,t){
+    pill(ctx,"YOU EARNED",H*.3,t);
+    txt(ctx,money(d.earned,d.cur),W/2,H*.3+240*K,{w:900,size:190,color:t.text});
+    txt(ctx,"this year",W/2,H*.3+330*K,{w:600,size:52,color:t.soft});
+    if(d.side>0){ card(ctx,110,H*.3+430*K,W-220,250*K,t);
+      txt(ctx,"including side hustle money",W/2,H*.3+520*K,{w:600,size:40,color:t.soft});
+      txt(ctx,"+"+money(d.side,d.cur),W/2,H*.3+630*K,{w:900,size:100,color:t.accent}); }
+  }},
+  {id:"spent", draw(ctx,d,t){
+    pill(ctx,"YOU SPENT",H*.26,t);
+    txt(ctx,money(d.spent,d.cur),W/2,H*.26+240*K,{w:900,size:190,color:t.text});
+    const perDay = d.spent/365;
+    txt(ctx,`about ${money(perDay,d.cur)} a day`,W/2,H*.26+330*K,{w:600,size:52,color:t.soft});
+    const kept = d.earned-d.spent;
+    card(ctx,110,H*.26+430*K,W-220,300*K,t);
+    txt(ctx,kept>=0?"and you kept":"you spent more than you earned by",W/2,H*.26+520*K,{w:600,size:42,color:t.soft});
+    txt(ctx,money(Math.abs(kept),d.cur),W/2,H*.26+650*K,{w:900,size:120,color:t.accent});
+  }},
+  {id:"topcat", draw(ctx,d,t){
+    const c=d.cats[0]||["—",0]; const pct=d.spent>0?Math.round(c[1]/d.spent*100):0;
+    pill(ctx,"YOUR #1 SPEND",H*.24,t);
+    txt(ctx,c[0],W/2,H*.24+260*K,{w:900,size:170,color:t.text});
+    txt(ctx,money(c[1],d.cur),W/2,H*.24+400*K,{w:800,size:110,color:t.accent});
+    // donut
+    const cx=W/2, cy=H*.24+720*K, r=200*K;
+    ctx.lineWidth=60*K; ctx.lineCap="round";
+    ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle=t.accent; ctx.beginPath(); ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(pct,100)/100); ctx.stroke();
+    txt(ctx,pct+"%",cx,cy+30*K,{w:900,size:100,color:t.text});
+    txt(ctx,"of everything you spent",W/2,cy+r+120*K,{w:600,size:44,color:t.soft});
+  }},
+  {id:"cats", draw(ctx,d,t){
+    pill(ctx,"TOP CATEGORIES",H*.18,t);
+    const cs=d.cats.slice(0,5); const max=cs[0]?cs[0][1]:1;
+    const top=H*.18+150*K, rowH=(H===1920?220:165);
+    cs.forEach((c,i)=>{
+      const y=top+i*rowH;
+      txt(ctx,`${i+1}`,110,y+70*K,{w:900,size:90,color:t.accent,align:"left"});
+      txt(ctx,c[0],210,y+45*K,{w:700,size:50,color:t.text,align:"left",maxW:520});
+      txt(ctx,money(c[1],d.cur),W-110,y+45*K,{w:800,size:46,color:t.text,align:"right",maxW:330});
+      ctx.fillStyle="rgba(255,255,255,.18)"; rr(ctx,210,y+75*K,W-320,26*K,13*K); ctx.fill();
+      ctx.fillStyle=t.accent; rr(ctx,210,y+75*K,Math.max(30,(W-320)*c[1]/max),26*K,13*K); ctx.fill();
+    });
+    if(!cs.length) txt(ctx,"Add your categories",W/2,H*.5,{w:700,size:56,color:t.soft});
+  }},
+  {id:"months", draw(ctx,d,t){
+    pill(ctx,"YOUR MONTHS",H*.2,t);
+    const cw=W-220, ch=(H===1920?440:330);
+    card(ctx,110,H*.2+110*K,cw,ch,t);
+    txt(ctx,"Spendiest month",W/2,H*.2+210*K,{w:600,size:44,color:t.soft});
+    txt(ctx,d.hiM||"—",W/2,H*.2+350*K,{w:900,size:130,color:t.text});
+    txt(ctx,money(d.hiA,d.cur),W/2,H*.2+460*K,{w:800,size:70,color:t.accent});
+    const y2=H*.2+110*K+ch+50*K;
+    card(ctx,110,y2,cw,ch,t);
+    txt(ctx,"Most chill month",W/2,y2+100*K,{w:600,size:44,color:t.soft});
+    txt(ctx,d.loM||"—",W/2,y2+240*K,{w:900,size:130,color:t.text});
+    txt(ctx,money(d.loA,d.cur),W/2,y2+350*K,{w:800,size:70,color:t.accent});
+  }},
+  {id:"saved", draw(ctx,d,t){
+    pill(ctx,"YOU SAVED",H*.2,t);
+    txt(ctx,money(d.saved,d.cur),W/2,H*.2+230*K,{w:900,size:180,color:t.text});
+    const rate=d.earned>0?Math.round(d.saved/d.earned*100):0;
+    txt(ctx,`that's ${rate}% of what you earned`,W/2,H*.2+320*K,{w:600,size:48,color:t.soft});
+    if(d.goal>0){
+      const pct=Math.round(d.saved/d.goal*100), cx=W/2, cy=H*.2+660*K, r=220*K;
+      ctx.lineWidth=64*K; ctx.lineCap="round";
+      ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+      ctx.strokeStyle=t.accent; ctx.beginPath(); ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(pct,100)/100); ctx.stroke();
+      txt(ctx,pct+"%",cx,cy+20*K,{w:900,size:110,color:t.text});
+      txt(ctx,"of goal",cx,cy+90*K,{w:600,size:40,color:t.soft});
+      txt(ctx,`Goal: ${money(d.goal,d.cur)}`,W/2,cy+r+110*K,{w:700,size:46,color:t.soft});
+    }
+  }},
+  {id:"wins", draw(ctx,d,t){
+    pill(ctx,"QUIET FLEXES",H*.17,t);
+    const items=[[money(d.debt,d.cur),"of debt paid off"],[String(Math.round(d.nospend)),"no-spend days"],[String(Math.round(d.bills)),"bills paid on time"]];
+    const ch=(H===1920?330:250); let y=H*.17+110*K;
+    items.forEach(([big,small])=>{ card(ctx,110,y,W-220,ch,t);
+      txt(ctx,big,W/2,y+ch*.55,{w:900,size:130,color:t.accent});
+      txt(ctx,small,W/2,y+ch*.82,{w:600,size:46,color:t.soft}); y+=ch+40*K; });
+  }},
+  {id:"persona", draw(ctx,d,t){
+    pill(ctx,"YOUR MONEY PERSONALITY",H*.2,t);
+    const p=d.persona||"The Planner";
+    txt(ctx,"YOU ARE",W/2,H*.2+230*K,{w:700,size:56,color:t.soft,spacing:8});
+    wrap(ctx,p.replace(/^The /,""),W/2,H*.2+400*K,{w:900,size:150,color:t.text,maxW:W-160,lh:1.05,maxLines:2});
+    wrap(ctx,PERSONAS[p]||"",W/2,H*.2+680*K,{w:600,size:52,color:t.soft,maxW:W-240});
+    if(d.win){ const y=H*.2+900*K; card(ctx,110,y,W-220,320*K,t);
+      txt(ctx,"BIGGEST WIN",W/2,y+80*K,{w:800,size:36,color:t.accent,spacing:4});
+      wrap(ctx,d.win,W/2,y+160*K,{w:800,size:52,color:t.text,maxW:W-320,maxLines:3}); }
+  }},
+  {id:"summary", draw(ctx,d,t){
+    txt(ctx,`${d.year} IN ONE PAGE`,W/2,H*.15,{w:900,size:70,color:t.text,spacing:3});
+    const cells=[["Earned",money(d.earned,d.cur)],["Spent",money(d.spent,d.cur)],["Saved",money(d.saved,d.cur)],["Debt paid",money(d.debt,d.cur)],["Top spend",(d.cats[0]||["—"])[0]],["Personality",(d.persona||"").replace(/^The /,"")]];
+    const gx=110, gw=(W-220-30)/2, gh=(H===1920?230:165), top=H*.15+70*K;
+    cells.forEach((c,i)=>{ const x=gx+(i%2)*(gw+30), y=top+Math.floor(i/2)*(gh+30);
+      card(ctx,x,y,gw,gh,t);
+      txt(ctx,c[0].toUpperCase(),x+gw/2,y+gh*.36,{w:700,size:30,color:t.soft,maxW:gw-40,spacing:3});
+      txt(ctx,c[1],x+gw/2,y+gh*.72,{w:900,size:64,color:t.text,maxW:gw-40}); });
+    const y=top+3*(gh+30)+40*K;
+    pill(ctx,"2027 GOAL",y+30*K,t);
+    wrap(ctx,d.goal27||"Your 2027 goal here",W/2,y+170*K,{w:800,size:62,color:t.text,maxW:W-220,maxLines:3});
+  }}
+];
+
+// ---------- render ----------
+const canvases = [];
+function build(){
+  const g=$("#grid"); g.innerHTML="";
+  SLIDES.forEach((s,i)=>{
+    const el=document.createElement("div"); el.className="slide"; el.dataset.id=s.id;
+    const c=document.createElement("canvas"); el.appendChild(c);
+    const bar=document.createElement("div"); bar.className="bar";
+    bar.innerHTML=`<label><input type="checkbox" ${state.off[s.id]?"":"checked"}> Use</label><button type="button">Save</button>`;
+    bar.querySelector("input").onchange=e=>{ state.off[s.id]=!e.target.checked; el.classList.toggle("off",!!state.off[s.id]); render(); save(); };
+    bar.querySelector("button").onclick=()=>saveOne(i);
+    el.appendChild(bar); g.appendChild(el); canvases[i]=c;
+    el.classList.toggle("off",!!state.off[s.id]);
+  });
+}
+function render(){
+  H = state.size==="post"?1350:1920; K = state.size==="post"?0.72:1;
+  const d=data(), t=THEMES[state.theme];
+  const active=SLIDES.map((s,i)=>i).filter(i=>!state.off[SLIDES[i].id]);
+  SLIDES.forEach((s,i)=>{
+    const c=canvases[i]; c.width=W; c.height=H; const ctx=c.getContext("2d");
+    const pos=Math.max(0,active.indexOf(i));
+    bg(ctx,t,i); chrome(ctx,t,pos,Math.max(active.length,1),d);
+    try{ s.draw(ctx,d,t); }catch(e){ console.error(e); }
+  });
+  $("#count").textContent=`${active.length} slides ready`;
+}
+function fileName(i){ return `money-wrapped-${String(i+1).padStart(2,"0")}-${SLIDES[i].id}.png`; }
+function blobOf(i){ return new Promise(r=>canvases[i].toBlob(r,"image/png")); }
+async function saveOne(i){
+  const b=await blobOf(i); const file=new File([b],fileName(i),{type:"image/png"});
+  if(navigator.canShare && /iPhone|iPad|Android/i.test(navigator.userAgent) && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name==="AbortError") return; }
+  }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=fileName(i); a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+$("#dlAll").onclick=async()=>{
+  const idx=SLIDES.map((s,i)=>i).filter(i=>!state.off[SLIDES[i].id]);
+  const files=[]; for(const i of idx){ files.push(new File([await blobOf(i)],fileName(i),{type:"image/png"})); }
+  if(navigator.canShare && /iPhone|iPad|Android/i.test(navigator.userAgent) && navigator.canShare({files})){
+    try{ await navigator.share({files}); return; }catch(e){ if(e.name==="AbortError") return; }
+  }
+  for(const i of idx){ await saveOne(i); await new Promise(r=>setTimeout(r,350)); }
+};
+$("#reset").onclick=()=>{
+  ["earned","spent","saved","goal","debt","side","nospend","bills","hiA","loA","name","win","goal27","hiM","loM"].forEach(n=>f[n].value="");
+  for(let i=0;i<5;i++){ f[`c${i}n`].value=""; f[`c${i}a`].value=""; }
+  render(); save();
+};
+
+// ---------- persistence (this device only) ----------
+const KEY="moneyWrapped2026";
+function save(){ try{ const v={}; [...f.elements].forEach(e=>{ if(e.name) v[e.name]=e.value; }); localStorage.setItem(KEY,JSON.stringify({v,state})); }catch(e){} }
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(!s) return; Object.entries(s.v||{}).forEach(([k,v])=>{ if(f[k]) f[k].value=v; }); state=Object.assign(state,s.state||{}); }catch(e){} }
+
+let tmr; f.addEventListener("input",()=>{ clearTimeout(tmr); tmr=setTimeout(()=>{ render(); save(); },120); });
+f.addEventListener("change",()=>{ render(); save(); });
+load(); syncUI(); build();
+(document.fonts && document.fonts.load ? Promise.all(["900 100px Poppins","700 100px Poppins","600 100px Poppins","800 100px Poppins"].map(x=>document.fonts.load(x))) : Promise.resolve()).then(render, render);
+render();
+</script>
+</body>
+</html>
