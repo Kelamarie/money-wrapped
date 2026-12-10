@@ -44,6 +44,8 @@
   .slide .bar label{margin:0;display:flex;gap:4px;align-items:center;font-size:11px;white-space:nowrap}
   .slide .bar input{width:auto}
   .slide.off canvas{opacity:.25}
+  .csvbox{background:linear-gradient(135deg,rgba(198,255,0,.12),rgba(0,212,255,.10));border:1px solid #4a5a2a;border-radius:14px;padding:14px;margin-bottom:18px}
+  .csvbox h2{margin:0 0 6px}
   .note{background:#0f0b22;border:1px dashed var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--muted);margin-bottom:14px}
   footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 80px}
   #jump{display:none;position:fixed;left:16px;right:16px;bottom:16px;z-index:9;background:linear-gradient(90deg,#c6ff00,#7dffb3);color:#111;text-align:center;font-weight:800;padding:14px;border-radius:14px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -53,11 +55,17 @@
 <body>
 <header>
   <h1>My <span>Money Wrapped</span></h1>
-  <p>Type in your numbers. Your slides update live. Download and post.</p>
+  <p>Upload your bank file or type your numbers. Your slides update live. Download and post.</p>
 </header>
 
 <div class="wrap">
   <form class="panel" id="f" onsubmit="return false">
+    <div class="csvbox">
+      <h2>Fast start: upload your bank file</h2>
+      <div class="hint" style="margin-top:0">Download your 2026 transactions as a <b>CSV</b> from your bank or card website (look for "Download" or "Export" on your activity page). Upload one or more files and we fill in everything for you.</div>
+      <input type="file" id="csv" accept=".csv,text/csv" multiple style="margin-top:10px">
+      <div class="hint" id="csvNote">Your file is read on your device only. Nothing is uploaded.</div>
+    </div>
     <h2>1. Style</h2>
     <div class="themes" id="themes"></div>
     <label>Size</label>
@@ -106,7 +114,31 @@
       <div><label>Amount</label><input name="loA" inputmode="decimal" value="3110"></div>
     </div>
 
-    <h2>5. The story</h2>
+    <h2>5. Extra slides</h2>
+    <div class="hint" style="margin-top:0">Leave any blank to skip that slide. A bank file fills these in for you.</div>
+    <div class="row">
+      <div><label>Most visited spot</label><input name="spot" value="Target"></div>
+      <div><label>Visits</label><input name="spotN" inputmode="numeric" value="62"></div>
+    </div>
+    <label>Spent there</label><input name="spotA" inputmode="decimal" value="2140">
+    <div class="row">
+      <div><label>Biggest purchase</label><input name="bigD" value="New laptop"></div>
+      <div><label>Amount</label><input name="bigA" inputmode="decimal" value="1299"></div>
+    </div>
+    <div class="row">
+      <div><label>Food & delivery spent</label><input name="food" inputmode="decimal" value="3980"></div>
+      <div><label>Number of orders</label><input name="foodN" inputmode="numeric" value="141"></div>
+    </div>
+    <div class="row">
+      <div><label>Subscriptions per year</label><input name="subs" inputmode="decimal" value="684"></div>
+      <div><label>How many subscriptions</label><input name="subsN" inputmode="numeric" value="6"></div>
+    </div>
+    <label>2027 money resolutions (one per box)</label>
+    <input name="r1" value="Build a 3-month emergency fund">
+    <input name="r2" value="No-spend weekend every month" style="margin-top:8px">
+    <input name="r3" value="Max out my Roth IRA" style="margin-top:8px">
+
+    <h2>6. The story</h2>
     <label>Biggest money win</label>
     <input name="win" value="Paid off my credit card for good">
     <label>Money personality</label>
@@ -114,7 +146,7 @@
     <label>2027 money goal</label>
     <input name="goal27" value="Save $10K and take a debt-free trip">
 
-    <h2>6. Your photos (optional)</h2>
+    <h2>7. Your photos (optional)</h2>
     <label>Your photo (goes on the cover)</label>
     <input type="file" id="mePhoto" accept="image/*">
     <label>Highlight photos, up to 4 (new "Worth every penny" slide)</label>
@@ -129,7 +161,7 @@
 
   <section>
     <div class="note">Sample numbers are filled in so you can see how it looks. Replace them with yours. Everything stays on your device and nothing is uploaded.</div>
-    <div class="toolbar"><strong id="count"></strong><span class="hint">Tip: pull your totals from your bank app or budget tracker.</span></div>
+    <div class="toolbar"><strong id="count"></strong><span class="hint">Uncheck any slide to leave it out.</span></div>
     <div class="grid" id="grid"></div>
   </section>
 </div>
@@ -140,7 +172,10 @@
 const THEMES = {
   holo:  {name:"Holo",   base:"#120a2e", blobs:["#7b2ff7","#f107a3","#00d4ff"], text:"#ffffff", soft:"rgba(255,255,255,.72)", accent:"#c6ff00", card:"rgba(255,255,255,.10)"},
   money: {name:"Cash",   base:"#03140c", blobs:["#00c853","#1de9b6","#c6ff00"], text:"#ffffff", soft:"rgba(255,255,255,.75)", accent:"#ffe14d", card:"rgba(255,255,255,.10)"},
-  glam:  {name:"Glam",   base:"#2a0518", blobs:["#ff4fa3","#ff9a62","#b46cff"], text:"#ffffff", soft:"rgba(255,255,255,.78)", accent:"#fff1a8", card:"rgba(255,255,255,.12)"}
+  glam:  {name:"Glam",   base:"#2a0518", blobs:["#ff4fa3","#ff9a62","#b46cff"], text:"#ffffff", soft:"rgba(255,255,255,.78)", accent:"#fff1a8", card:"rgba(255,255,255,.12)"},
+  gold:  {name:"Luxe",   base:"#0d0a05", blobs:["#b8860b","#ffd36e","#5a3d0a"], text:"#ffffff", soft:"rgba(255,240,210,.78)", accent:"#ffd36e", card:"rgba(255,215,120,.10)"},
+  ocean: {name:"Ocean",  base:"#021226", blobs:["#0077ff","#00e5ff","#6a5cff"], text:"#ffffff", soft:"rgba(220,240,255,.78)", accent:"#7cf9ff", card:"rgba(255,255,255,.10)"},
+  sunset:{name:"Sunset", base:"#1f0606", blobs:["#ff3d00","#ffb300","#ff2e93"], text:"#ffffff", soft:"rgba(255,235,220,.8)",  accent:"#fff07a", card:"rgba(255,255,255,.12)"}
 };
 const PERSONAS = {
   "The Planner":"Every dollar had a job. Spreadsheets fear you.",
@@ -151,7 +186,8 @@ const PERSONAS = {
   "The Debt Slayer":"You came for your balances and won."
 };
 const DEFAULT_CATS = [["Rent",18600],["Groceries",6240],["Eating out",3980],["Shopping",3310],["Car",2870]];
-let state = {theme:"holo", size:"story", off:{}};
+let state = {theme:"holo", size:"story", off:{}, demo:true,
+  csv:{monthly:[3420,3110,3560,3890,4020,3700,4410,4150,3980,4230,4860,5820], spots:[["Target",62,2140],["Starbucks",58,412],["Kroger",51,3260],["Amazon",47,1880],["Chick-fil-A",33,396]]}};
 
 const $ = s => document.querySelector(s);
 const f = $("#f");
@@ -190,7 +226,11 @@ function data(){
     earned:num(g("earned")), spent:num(g("spent")), saved:num(g("saved")), goal:num(g("goal")),
     debt:num(g("debt")), side:num(g("side")), nospend:num(g("nospend")), bills:num(g("bills")),
     cats, hiM:g("hiM"), hiA:num(g("hiA")), loM:g("loM"), loA:num(g("loA")),
-    win:g("win"), persona:g("persona"), goal27:g("goal27")};
+    win:g("win"), persona:g("persona"), goal27:g("goal27"),
+    spot:g("spot"), spotN:num(g("spotN")), spotA:num(g("spotA")), bigD:g("bigD"), bigA:num(g("bigA")),
+    food:num(g("food")), foodN:num(g("foodN")), subs:num(g("subs")), subsN:num(g("subsN")),
+    res:[g("r1"),g("r2"),g("r3")].filter(Boolean),
+    monthly:(state.csv&&state.csv.monthly)||null, spots:(state.csv&&state.csv.spots)||null};
 }
 function money(n, cur){
   try { return new Intl.NumberFormat(undefined,{style:"currency",currency:cur,maximumFractionDigits:0}).format(n); }
@@ -276,7 +316,7 @@ const SLIDES = [
     txt(ctx,"WRAPPED",W/2,y+540*K,{w:900,size:150,color:t.text,spacing:6});
     txt(ctx,"Let's see where it all went  →",W/2,y+700*K,{w:600,size:42,color:t.soft});
   }},
-  {id:"earned", draw(ctx,d,t){
+  {id:"earned", skip:d=>!d.earned, draw(ctx,d,t){
     pill(ctx,"YOU EARNED",H*.3,t);
     txt(ctx,money(d.earned,d.cur),W/2,H*.3+240*K,{w:900,size:190,color:t.text});
     txt(ctx,"this year",W/2,H*.3+330*K,{w:600,size:52,color:t.soft});
@@ -284,17 +324,18 @@ const SLIDES = [
       txt(ctx,"including side hustle money",W/2,H*.3+520*K,{w:600,size:40,color:t.soft});
       txt(ctx,"+"+money(d.side,d.cur),W/2,H*.3+630*K,{w:900,size:100,color:t.accent}); }
   }},
-  {id:"spent", draw(ctx,d,t){
+  {id:"spent", skip:d=>!d.spent, draw(ctx,d,t){
     pill(ctx,"YOU SPENT",H*.26,t);
     txt(ctx,money(d.spent,d.cur),W/2,H*.26+240*K,{w:900,size:190,color:t.text});
     const perDay = d.spent/365;
     txt(ctx,`about ${money(perDay,d.cur)} a day`,W/2,H*.26+330*K,{w:600,size:52,color:t.soft});
     const kept = d.earned-d.spent;
+    if(!d.earned) return;
     card(ctx,110,H*.26+430*K,W-220,300*K,t);
     txt(ctx,kept>=0?"and you kept":"you spent more than you earned by",W/2,H*.26+520*K,{w:600,size:42,color:t.soft});
     txt(ctx,money(Math.abs(kept),d.cur),W/2,H*.26+650*K,{w:900,size:120,color:t.accent});
   }},
-  {id:"topcat", draw(ctx,d,t){
+  {id:"topcat", skip:d=>!d.cats.length, draw(ctx,d,t){
     const c=d.cats[0]||["—",0]; const pct=d.spent>0?Math.round(c[1]/d.spent*100):0;
     pill(ctx,"YOUR #1 SPEND",H*.24,t);
     txt(ctx,c[0],W/2,H*.24+260*K,{w:900,size:170,color:t.text});
@@ -307,7 +348,7 @@ const SLIDES = [
     txt(ctx,pct+"%",cx,cy+30*K,{w:900,size:100,color:t.text});
     txt(ctx,"of everything you spent",W/2,cy+r+120*K,{w:600,size:44,color:t.soft});
   }},
-  {id:"cats", draw(ctx,d,t){
+  {id:"cats", skip:d=>d.cats.length<2, draw(ctx,d,t){
     pill(ctx,"TOP CATEGORIES",H*.18,t);
     const cs=d.cats.slice(0,5); const max=cs[0]?cs[0][1]:1;
     const top=H*.18+150*K, rowH=(H===1920?220:165);
@@ -321,7 +362,7 @@ const SLIDES = [
     });
     if(!cs.length) txt(ctx,"Add your categories",W/2,H*.5,{w:700,size:56,color:t.soft});
   }},
-  {id:"months", draw(ctx,d,t){
+  {id:"months", skip:d=>!d.hiM&&!d.loM, draw(ctx,d,t){
     pill(ctx,"YOUR MONTHS",H*.2,t);
     const cw=W-220, ch=(H===1920?440:330);
     card(ctx,110,H*.2+110*K,cw,ch,t);
@@ -334,7 +375,68 @@ const SLIDES = [
     txt(ctx,d.loM||"—",W/2,y2+240*K,{w:900,size:130,color:t.text});
     txt(ctx,money(d.loA,d.cur),W/2,y2+350*K,{w:800,size:70,color:t.accent});
   }},
-  {id:"saved", draw(ctx,d,t){
+  {id:"monthchart", skip:d=>!d.monthly||d.monthly.filter(v=>v>0).length<2, draw(ctx,d,t){
+    pill(ctx,"MONTH BY MONTH",H*.17,t);
+    const m=d.monthly, max=Math.max(...m,1), L=["J","F","M","A","M","J","J","A","S","O","N","D"];
+    const x0=110, cw=W-220, top=H*.17+140*K, ch=(H===1920?900:620), bw=cw/12*.62;
+    const hi=m.indexOf(Math.max(...m));
+    m.forEach((v,i)=>{ const bh=Math.max(8,ch*v/max), x=x0+i*cw/12+(cw/12-bw)/2, y=top+ch-bh;
+      ctx.fillStyle = i===hi?t.accent:"rgba(255,255,255,.55)"; rr(ctx,x,y,bw,bh,Math.min(18,bw/2)); ctx.fill();
+      txt(ctx,L[i],x+bw/2,top+ch+60*K,{w:700,size:36,color:t.soft,maxW:bw+20}); });
+    const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+    txt(ctx,`${MN[hi]} went the hardest`,W/2,top+ch+170*K,{w:800,size:58,color:t.text});
+    txt(ctx,money(m[hi],d.cur),W/2,top+ch+250*K,{w:800,size:56,color:t.accent});
+  }},
+  {id:"topspot", skip:d=>!d.spot, draw(ctx,d,t){
+    pill(ctx,"YOUR TOP SPOT",H*.24,t);
+    txt(ctx,"You couldn't stay away from",W/2,H*.24+150*K,{w:600,size:48,color:t.soft});
+    wrap(ctx,d.spot,W/2,H*.24+330*K,{w:900,size:150,color:t.text,maxW:W-160,lh:1.05,maxLines:2});
+    const y=H*.24+560*K, cw=(W-220-30)/2, ch=260*K;
+    card(ctx,110,y,cw,ch,t); card(ctx,110+cw+30,y,cw,ch,t);
+    txt(ctx,String(Math.round(d.spotN||0)),110+cw/2,y+ch*.55,{w:900,size:110,color:t.accent,maxW:cw-40});
+    txt(ctx,"visits",110+cw/2,y+ch*.82,{w:600,size:42,color:t.soft});
+    txt(ctx,money(d.spotA,d.cur),110+cw*1.5+30,y+ch*.55,{w:900,size:84,color:t.accent,maxW:cw-40});
+    txt(ctx,"spent there",110+cw*1.5+30,y+ch*.82,{w:600,size:42,color:t.soft});
+    if(d.spotN>=52) txt(ctx,"That's more than once a week 👀",W/2,y+ch+110*K,{w:700,size:46,color:t.text});
+  }},
+  {id:"topspots", skip:d=>!d.spots||d.spots.length<3, draw(ctx,d,t){
+    pill(ctx,"YOUR TOP 5 SPOTS",H*.18,t);
+    const top=H*.18+140*K, rowH=(H===1920?230:170);
+    d.spots.slice(0,5).forEach((s,i)=>{ const y=top+i*rowH;
+      card(ctx,110,y,W-220,rowH-30,t);
+      txt(ctx,String(i+1),170,y+(rowH-30)*.64,{w:900,size:80,color:t.accent,align:"left"});
+      txt(ctx,s[0],270,y+(rowH-30)*.48,{w:800,size:52,color:t.text,align:"left",maxW:560});
+      txt(ctx,`${s[1]} visits`,270,y+(rowH-30)*.8,{w:600,size:36,color:t.soft,align:"left",maxW:560});
+      txt(ctx,money(s[2],d.cur),W-150,y+(rowH-30)*.62,{w:800,size:46,color:t.text,align:"right",maxW:260}); });
+  }},
+  {id:"biggest", skip:d=>!d.bigA, draw(ctx,d,t){
+    pill(ctx,"BIGGEST PURCHASE",H*.27,t);
+    txt(ctx,money(d.bigA,d.cur),W/2,H*.27+260*K,{w:900,size:190,color:t.text});
+    if(d.bigD) wrap(ctx,d.bigD,W/2,H*.27+400*K,{w:800,size:72,color:t.accent,maxW:W-200,maxLines:2});
+    txt(ctx,"No regrets. Probably.",W/2,H*.27+620*K,{w:600,size:48,color:t.soft});
+  }},
+  {id:"food", skip:d=>!d.food, draw(ctx,d,t){
+    pill(ctx,"FOOD & DELIVERY",H*.22,t);
+    txt(ctx,money(d.food,d.cur),W/2,H*.22+240*K,{w:900,size:180,color:t.text});
+    txt(ctx,"on eating out and takeout",W/2,H*.22+330*K,{w:600,size:48,color:t.soft});
+    const y=H*.22+430*K, cw=(W-220-30)/2, ch=270*K;
+    card(ctx,110,y,cw,ch,t); card(ctx,110+cw+30,y,cw,ch,t);
+    txt(ctx,d.foodN?String(Math.round(d.foodN)):"—",110+cw/2,y+ch*.55,{w:900,size:100,color:t.accent,maxW:cw-40});
+    txt(ctx,"orders",110+cw/2,y+ch*.82,{w:600,size:42,color:t.soft});
+    txt(ctx,money(d.food/52,d.cur),110+cw*1.5+30,y+ch*.55,{w:900,size:90,color:t.accent,maxW:cw-40});
+    txt(ctx,"a week",110+cw*1.5+30,y+ch*.82,{w:600,size:42,color:t.soft});
+    txt(ctx,d.foodN>=100?"The delivery driver knows your name.":"Treat yourself energy.",W/2,y+ch+110*K,{w:700,size:44,color:t.text});
+  }},
+  {id:"subs", skip:d=>!d.subs, draw(ctx,d,t){
+    pill(ctx,"ON AUTOPILOT",H*.25,t);
+    txt(ctx,"Subscriptions cost you",W/2,H*.25+150*K,{w:600,size:50,color:t.soft});
+    txt(ctx,money(d.subs,d.cur),W/2,H*.25+330*K,{w:900,size:190,color:t.text});
+    txt(ctx,`that's ${money(d.subs/12,d.cur)} every month`,W/2,H*.25+430*K,{w:700,size:52,color:t.accent});
+    if(d.subsN){ card(ctx,110,H*.25+520*K,W-220,230*K,t);
+      txt(ctx,`${Math.round(d.subsN)} subscriptions`,W/2,H*.25+615*K,{w:900,size:70,color:t.text});
+      txt(ctx,"Still using all of them?",W/2,H*.25+690*K,{w:600,size:42,color:t.soft}); }
+  }},
+  {id:"saved", skip:d=>!d.saved, draw(ctx,d,t){
     pill(ctx,"YOU SAVED",H*.2,t);
     txt(ctx,money(d.saved,d.cur),W/2,H*.2+230*K,{w:900,size:180,color:t.text});
     const rate=d.earned>0?Math.round(d.saved/d.earned*100):0;
@@ -349,9 +451,9 @@ const SLIDES = [
       txt(ctx,`Goal: ${money(d.goal,d.cur)}`,W/2,cy+r+110*K,{w:700,size:46,color:t.soft});
     }
   }},
-  {id:"wins", draw(ctx,d,t){
+  {id:"wins", skip:d=>!d.debt&&!d.nospend&&!d.bills, draw(ctx,d,t){
     pill(ctx,"QUIET FLEXES",H*.17,t);
-    const items=[[money(d.debt,d.cur),"of debt paid off"],[String(Math.round(d.nospend)),"no-spend days"],[String(Math.round(d.bills)),"bills paid on time"]];
+    const items=[[d.debt,money(d.debt,d.cur),"of debt paid off"],[d.nospend,String(Math.round(d.nospend)),"no-spend days"],[d.bills,String(Math.round(d.bills)),"bills paid on time"]].filter(x=>x[0]>0).map(x=>x.slice(1));
     const ch=(H===1920?330:250); let y=H*.17+110*K;
     items.forEach(([big,small])=>{ card(ctx,110,y,W-220,ch,t);
       txt(ctx,big,W/2,y+ch*.55,{w:900,size:130,color:t.accent});
@@ -367,7 +469,7 @@ const SLIDES = [
       txt(ctx,"BIGGEST WIN",W/2,y+80*K,{w:800,size:36,color:t.accent,spacing:4});
       wrap(ctx,d.win,W/2,y+160*K,{w:800,size:52,color:t.text,maxW:W-320,maxLines:3}); }
   }},
-  {id:"moments", draw(ctx,d,t){
+  {id:"moments", skip:()=>!photos.hi.length, draw(ctx,d,t){
     pill(ctx,"WORTH EVERY PENNY",H*.15,t);
     const ps=photos.hi.slice(0,4), n=ps.length, gap=30, x0=110, gw=W-220;
     const top=H*.15+90*K, avail=H-top-(H===1920?260:170);
@@ -378,17 +480,26 @@ const SLIDES = [
     else { const h=(avail-gap)/2, w2=(gw-gap)/2; ps.forEach((p,i)=>photo(ctx,p,x0+(i%2)*(w2+gap),top+Math.floor(i/2)*(h+gap),w2,h,40)); }
     txt(ctx,"the moments that made "+d.year,W/2,top+avail+90*K,{w:600,size:46,color:t.soft});
   }},
+  {id:"resolutions", skip:d=>!d.res.length, draw(ctx,d,t){
+    pill(ctx,"2027 MONEY RESOLUTIONS",H*.2,t);
+    const ch=(H===1920?270:200); let y=H*.2+120*K;
+    d.res.forEach((r,i)=>{ card(ctx,110,y,W-220,ch,t);
+      ctx.strokeStyle=t.accent; ctx.lineWidth=8; rr(ctx,160,y+ch/2-40*K,80*K,80*K,18); ctx.stroke();
+      wrap(ctx,r,(W+240*K)/2,y+ch/2-(r.length>26?10:-18)*K,{w:800,size:52,color:t.text,maxW:W-420,maxLines:2}); y+=ch+36*K; });
+    txt(ctx,"Screenshot this. Hold me to it.",W/2,y+80*K,{w:600,size:44,color:t.soft});
+  }},
   {id:"summary", draw(ctx,d,t){
     txt(ctx,`${d.year} IN ONE PAGE`,W/2,H*.15,{w:900,size:70,color:t.text,spacing:3});
-    const cells=[["Earned",money(d.earned,d.cur)],["Spent",money(d.spent,d.cur)],["Saved",money(d.saved,d.cur)],["Debt paid",money(d.debt,d.cur)],["Top spend",(d.cats[0]||["—"])[0]],["Personality",(d.persona||"").replace(/^The /,"")]];
+    const cand=[["Earned",d.earned&&money(d.earned,d.cur)],["Spent",d.spent&&money(d.spent,d.cur)],["Saved",d.saved&&money(d.saved,d.cur)],["Debt paid",d.debt&&money(d.debt,d.cur)],["Top spend",(d.cats[0]||[])[0]],["Top spot",d.spot],["No-spend days",d.nospend&&String(Math.round(d.nospend))],["Personality",(d.persona||"").replace(/^The /,"")]];
+    const cells=cand.filter(c=>c[1]).slice(0,6);
     const gx=110, gw=(W-220-30)/2, gh=(H===1920?230:165), top=H*.15+70*K;
     cells.forEach((c,i)=>{ const x=gx+(i%2)*(gw+30), y=top+Math.floor(i/2)*(gh+30);
       card(ctx,x,y,gw,gh,t);
       txt(ctx,c[0].toUpperCase(),x+gw/2,y+gh*.36,{w:700,size:30,color:t.soft,maxW:gw-40,spacing:3});
       txt(ctx,c[1],x+gw/2,y+gh*.72,{w:900,size:64,color:t.text,maxW:gw-40}); });
     const y=top+3*(gh+30)+40*K;
-    pill(ctx,"2027 GOAL",y+30*K,t);
-    wrap(ctx,d.goal27||"Your 2027 goal here",W/2,y+170*K,{w:800,size:62,color:t.text,maxW:W-220,maxLines:3});
+    if(d.goal27){ pill(ctx,"2027 GOAL",y+30*K,t);
+      wrap(ctx,d.goal27,W/2,y+170*K,{w:800,size:62,color:t.text,maxW:W-220,maxLines:3}); }
   }}
 ];
 
@@ -420,7 +531,7 @@ function render(){
   });
   $("#count").textContent=`${active.length} slides ready`;
 }
-function activeIdx(){ return SLIDES.map((s,i)=>i).filter(i=>!state.off[SLIDES[i].id] && !(SLIDES[i].id==="moments" && !photos.hi.length)); }
+function activeIdx(){ const d=data(); return SLIDES.map((s,i)=>i).filter(i=>!state.off[SLIDES[i].id] && !(SLIDES[i].skip && SLIDES[i].skip(d))); }
 function fileName(i){ return `money-wrapped-${String(i+1).padStart(2,"0")}-${SLIDES[i].id}.png`; }
 function blobOf(i){ return new Promise(r=>canvases[i].toBlob(r,"image/png")); }
 async function saveOne(i){
@@ -440,7 +551,8 @@ $("#dlAll").onclick=async()=>{
   for(const i of idx){ await saveOne(i); await new Promise(r=>setTimeout(r,350)); }
 };
 $("#reset").onclick=()=>{
-  ["earned","spent","saved","goal","debt","side","nospend","bills","hiA","loA","name","win","goal27","hiM","loM"].forEach(n=>f[n].value="");
+  ["earned","spent","saved","goal","debt","side","nospend","bills","hiA","loA","name","win","goal27","hiM","loM","spot","spotN","spotA","bigD","bigA","food","foodN","subs","subsN","r1","r2","r3"].forEach(n=>f[n].value="");
+  state.csv=null; state.demo=false; $("#csvNote").textContent="Your file is read on your device only. Nothing is uploaded.";
   for(let i=0;i<5;i++){ f[`c${i}n`].value=""; f[`c${i}a`].value=""; }
   render(); save();
 };
@@ -449,6 +561,136 @@ $("#reset").onclick=()=>{
 const KEY="moneyWrapped2026";
 function save(){ try{ const v={}; [...f.elements].forEach(e=>{ if(e.name && e.type!=="file") v[e.name]=e.value; }); localStorage.setItem(KEY,JSON.stringify({v,state})); }catch(e){} }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(!s) return; Object.entries(s.v||{}).forEach(([k,v])=>{ if(f[k]) f[k].value=v; }); state=Object.assign(state,s.state||{}); }catch(e){} }
+
+// ---------- bank CSV import (runs on device only) ----------
+function parseCSV(text){
+  const rows=[]; let row=[], f="", q=false;
+  for(let i=0;i<text.length;i++){ const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(f); f=""; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=""; }
+    else f+=c; }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r=>r.some(x=>x.trim()!==""));
+}
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function parseDate(s){
+  s=String(s||"").trim(); let m;
+  if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return new Date(+m[1],m[2]-1,+m[3]);
+  if((m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))){ let y=+m[3]; if(y<100) y+=2000; return new Date(y,m[1]-1,+m[2]); }
+  if((m=s.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})/))&&MON[m[1].toLowerCase()]!=null) return new Date(+m[3],MON[m[1].toLowerCase()],+m[2]);
+  if((m=s.match(/^(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4})/))&&MON[m[2].toLowerCase()]!=null) return new Date(+m[3],MON[m[2].toLowerCase()],+m[1]);
+  return null;
+}
+function parseAmt(s){ s=String(s||"").trim(); if(!s) return null; const neg=/^\(.*\)$/.test(s)||/^-/.test(s)||/-$/.test(s);
+  const n=parseFloat(s.replace(/[^0-9.]/g,"")); if(!isFinite(n)) return null; return neg?-n:n; }
+const SKIP_RE=/pymt|payment - thank|payment thank|autopay|auto pay|auto-pay|credit card payment|card payment|online payment|payment to (chase|amex|discover|capital one|citi)|transfer (to|from)|online transfer|internal transfer|epay|e-payment|to savings|from savings|bill pay.*(card|credit)/i;
+const BRANDS=[["Amazon",/amazon|amzn/i],["Target",/target/i],["Walmart",/wal-?mart|wm supercenter/i],["Costco",/costco/i],["Kroger",/kroger/i],["Publix",/publix/i],["Aldi",/aldi/i],["Whole Foods",/whole ?foods/i],["Trader Joe's",/trader joe/i],["Starbucks",/starbucks/i],["Chick-fil-A",/chick-?fil/i],["McDonald's",/mcdonald/i],["DoorDash",/doordash/i],["Uber Eats",/uber ?eats/i],["Uber",/uber/i],["Lyft",/lyft/i],["Grubhub",/grubhub/i],["Instacart",/instacart/i],["Dunkin'",/dunkin/i],["Chipotle",/chipotle/i],["Taco Bell",/taco bell/i],["Wendy's",/wendy/i],["Shell",/shell/i],["QuikTrip",/quiktrip|\bqt\b/i],["RaceTrac",/racetrac/i],["Chevron",/chevron/i],["Exxon",/exxon|mobil/i],["Netflix",/netflix/i],["Spotify",/spotify/i],["Hulu",/hulu/i],["Disney+",/disney/i],["Apple",/apple\.com|itunes/i],["YouTube",/youtube/i],["CVS",/cvs/i],["Walgreens",/walgreens/i],["Home Depot",/home depot/i],["Lowe's",/lowe'?s/i],["TJ Maxx",/tj ?maxx/i],["Ross",/ross stores|\bross\b/i],["Marshalls",/marshalls/i],["Sephora",/sephora/i],["Ulta",/ulta/i],["Shein",/shein/i],["Etsy",/etsy/i],["Dollar Tree",/dollar tree/i],["Dollar General",/dollar general/i],["Sam's Club",/sam'?s club/i]];
+const CAT_RULES=[["Food & delivery",/doordash|uber ?eats|grubhub|postmates|restaurant|cafe|coffee|starbucks|dunkin|chick-?fil|mcdonald|wendy|taco bell|chipotle|pizza|burger|grill|kitchen|diner|bbq|sushi|wingstop|popeyes|panera|subway|sonic|zaxby|dining|food & drink/i],
+ ["Groceries",/kroger|publix|aldi|whole ?foods|trader joe|grocery|supermarket|safeway|food lion|h-?e-?b|sprouts|instacart|costco|sam'?s club|wal-?mart|wm supercenter/i],
+ ["Gas & rides",/shell|chevron|exxon|mobil|bp#|\bbp\b|quiktrip|\bqt\b|racetrac|circle k|speedway|marathon|valero|sunoco|\bgas\b|fuel|uber|lyft|parking|toll/i],
+ ["Subscriptions",/netflix|spotify|hulu|disney|apple\.com|itunes|youtube|amazon prime|prime video|hbo|max\.com|paramount|peacock|audible|icloud|google storage|adobe|canva|chatgpt|openai|patreon|siriusxm/i],
+ ["Bills & utilities",/electric|power|georgia power|water|gas south|comcast|xfinity|spectrum|at&t|verizon|t-?mobile|internet|insurance|geico|progressive|state farm|allstate/i],
+ ["Housing",/rent|mortgage|apartments|property|hoa|landlord|zillow/i],
+ ["Shopping",/amazon|amzn|target|tj ?maxx|ross|marshalls|shein|etsy|sephora|ulta|old navy|nike|macy|kohl|best buy|home depot|lowe|ikea|dollar tree|dollar general|walgreens|cvs|shopping|merchandise/i],
+ ["Health",/pharmacy|doctor|dental|medical|hospital|clinic|gym|planet fitness|fitness|health/i],
+ ["Kids & family",/daycare|school|tuition|childcare|kids|toys/i],
+ ["Travel",/airline|delta air|southwest|hotel|airbnb|marriott|hilton|expedia|travel/i]];
+const SUB_RE=CAT_RULES[3][1];
+function merchantName(desc){
+  for(const [n,re] of BRANDS) if(re.test(desc)) return n;
+  let s=desc.replace(/^(pos|debit card purchase|purchase authorized on \S+|checkcard \d+|recurring payment authorized on \S+|card purchase( with pin)?|sq \*|tst\*|sp \*|pp\*|paypal \*)\s*/i,"")
+           .replace(/[#*]\S*/g," ").replace(/\b\d[\d\-\/]*\b/g," ").replace(/\b(www|com|inc|llc|store)\b/gi," ").replace(/\s+/g," ").trim();
+  const w=s.split(" ").slice(0,2).join(" ");
+  return w ? w.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()) : "Other";
+}
+function categorize(desc,bankCat){
+  for(const [n,re] of CAT_RULES) if(re.test(desc)) return n;
+  if(bankCat){ for(const [n,re] of CAT_RULES) if(re.test(bankCat)) return n; return bankCat.replace(/\b\w/g,c=>c.toUpperCase()); }
+  return "Other";
+}
+function readBank(rowsArr, year){
+  const tx=[];
+  for(const rows of rowsArr){
+    let hi=rows.findIndex(r=>r.some(c=>/date/i.test(c)) && r.length>=3);
+    let H=hi>=0?rows[hi].map(c=>c.trim().toLowerCase()):null, body=rows.slice(hi+1);
+    const find=(re,not)=>H?H.findIndex(h=>re.test(h)&&!(not&&not.test(h))):-1;
+    let iDate=find(/trans.*date|^date$|date/,/post/); if(iDate<0) iDate=find(/date/);
+    let iDesc=-1; for(const re of [/description/,/merchant/,/payee/,/^name$/,/memo/]){ iDesc=find(re); if(iDesc>=0) break; }
+    let iAmt=find(/amount/,/balance/), iDeb=find(/debit|withdraw|outflow|spent/), iCred=find(/credit|deposit|inflow|received/,/card/);
+    let iCat=find(/category/), iType=find(/^type$|transaction type|details/);
+    if(!H){ body=rows; const r=rows[0]; iDate=r.findIndex(c=>parseDate(c)); iAmt=r.findIndex((c,j)=>j!==iDate&&parseAmt(c)!=null&&/\d/.test(c));
+      let best=-1,len=0; r.forEach((c,j)=>{ if(j!==iDate&&j!==iAmt&&c.length>len){len=c.length;best=j;} }); iDesc=best; }
+    if(iDate<0||iDesc<0||(iAmt<0&&iDeb<0)) continue;
+    const parsed=[];
+    for(const r of body){ const dt=parseDate(r[iDate]); if(!dt) continue; const desc=(r[iDesc]||"").trim();
+      let spend=0, inc=0;
+      if(iDeb>=0||iCred>=0){ const db=iDeb>=0?parseAmt(r[iDeb]):null, cr=iCred>=0?parseAmt(r[iCred]):null;
+        if(db) spend=Math.abs(db); if(cr) inc=Math.abs(cr);
+        if(!db&&!cr&&iAmt>=0){ const a=parseAmt(r[iAmt]); if(a<0) spend=-a; else if(a>0) inc=a; } }
+      else { const a=parseAmt(r[iAmt]); if(a==null) continue; parsed.push({dt,desc,a,type:iType>=0?(r[iType]||""):"",cat:iCat>=0?(r[iCat]||""):""}); continue; }
+      tx.push({dt,desc,spend,inc,cat:iCat>=0?(r[iCat]||""):""}); }
+    if(parsed.length){ const neg=parsed.filter(p=>p.a<0).length, pos=parsed.length-neg;
+      const allPosSpend = neg===0 || (neg/parsed.length<0.08 && pos>neg); // card exports: charges positive
+      for(const p of parsed){ let spend=0,inc=0;
+        if(/payment|xfer|transfer/i.test(p.type)) continue;
+        if(/debit|sale|purchase|withdraw/i.test(p.type)) spend=Math.abs(p.a);
+        else if(/credit|deposit|refund|return/i.test(p.type)) inc=Math.abs(p.a);
+        else if(allPosSpend){ if(p.a>0) spend=p.a; else continue; }
+        else { if(p.a<0) spend=-p.a; else inc=p.a; }
+        tx.push({dt:p.dt,desc:p.desc,spend,inc,cat:p.cat}); } }
+  }
+  if(!tx.length) return null;
+  let use=tx.filter(t=>String(t.dt.getFullYear())===String(year)); if(!use.length) use=tx;
+  use=use.filter(t=>!SKIP_RE.test(t.desc) && !/payment|transfer/i.test(t.cat||""));
+  const S={earned:0,spent:0,count:use.length,cats:{},merch:{},monthly:Array(12).fill(0),days:new Set(),big:null,food:0,foodN:0,subs:0,subsSet:new Set(),min:null,max:null};
+  for(const t of use){
+    if(t.inc>0){ if(!/refund|return|reversal/i.test(t.desc)) S.earned+=t.inc; continue; }
+    if(t.spend<=0) continue;
+    S.spent+=t.spend; const c=categorize(t.desc,t.cat); S.cats[c]=(S.cats[c]||0)+t.spend;
+    const m=merchantName(t.desc); const mm=S.merch[m]||(S.merch[m]=[m,0,0]); mm[1]++; mm[2]+=t.spend;
+    S.monthly[t.dt.getMonth()]+=t.spend; S.days.add(t.dt.toDateString());
+    if(!/Housing|Bills/.test(c) && (!S.big||t.spend>S.big.a)) S.big={a:t.spend,d:m};
+    if(c==="Food & delivery"){ S.food+=t.spend; S.foodN++; }
+    if(SUB_RE.test(t.desc)){ S.subs+=t.spend; S.subsSet.add(m); }
+    if(!S.min||t.dt<S.min) S.min=t.dt; if(!S.max||t.dt>S.max) S.max=t.dt;
+  }
+  if(!S.spent) return null;
+  const span=Math.round((S.max-S.min)/864e5)+1; S.nospend=Math.max(0,span-S.days.size); S.span=span;
+  S.catList=Object.entries(S.cats).filter(([k])=>k!=="Other").sort((a,b)=>b[1]-a[1]);
+  if(S.catList.length<5) S.catList=Object.entries(S.cats).sort((a,b)=>b[1]-a[1]);
+  S.spots=Object.values(S.merch).filter(m=>!/^other$/i.test(m[0])).sort((a,b)=>b[1]-a[1]||b[2]-a[2]).slice(0,5).map(m=>[m[0],m[1],Math.round(m[2])]);
+  return S;
+}
+$("#csv").addEventListener("change",async e=>{
+  e.stopPropagation(); const files=[...e.target.files]; if(!files.length) return;
+  const note=$("#csvNote"); note.textContent="Reading your file…";
+  try{
+    const texts=await Promise.all(files.map(x=>x.text()));
+    const S=readBank(texts.map(parseCSV), f.year.value.trim()||"2026");
+    if(!S){ note.textContent="We couldn't read that file. Make sure it's a CSV with date, description, and amount columns. You can still type your numbers below."; return; }
+    const R=v=>String(Math.round(v)), MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+    if(state.demo){ ["name","debt","side","bills","goal","win","goal27","r1","r2","r3"].forEach(n=>f[n].value=""); }
+    if(S.earned>0){ f.earned.value=R(S.earned); const sv=S.earned-S.spent; f.saved.value=sv>0?R(sv):""; }
+    else { f.earned.value=""; f.saved.value=""; }
+    f.spent.value=R(S.spent); f.nospend.value=R(S.nospend);
+    for(let i=0;i<5;i++){ const c=S.catList[i]; f[`c${i}n`].value=c?c[0]:""; f[`c${i}a`].value=c?R(c[1]):""; }
+    const partial = S.max.getDate()<25 ? S.max.getMonth() : -1;
+    const act=S.monthly.map((v,i)=>[v,i]).filter(x=>x[0]>0);
+    const full=act.filter(x=>x[1]!==partial && !(x[1]===S.min.getMonth() && S.min.getDate()>7));
+    if(act.length){ const pool=full.length?full:act; const hi=pool.reduce((a,b)=>b[0]>a[0]?b:a), lo=pool.reduce((a,b)=>b[0]<a[0]?b:a);
+      f.hiM.value=MN[hi[1]]; f.hiA.value=R(hi[0]); f.loM.value=MN[lo[1]]; f.loA.value=R(lo[0]); }
+    if(S.spots[0]){ f.spot.value=S.spots[0][0]; f.spotN.value=S.spots[0][1]; f.spotA.value=S.spots[0][2]; }
+    if(S.big){ f.bigD.value=S.big.d; f.bigA.value=R(S.big.a); }
+    f.food.value=S.food?R(S.food):""; f.foodN.value=S.foodN||"";
+    f.subs.value=S.subs?R(S.subs):""; f.subsN.value=S.subsSet.size||"";
+    state.demo=false; state.csv={monthly:act.length>=2?S.monthly.map(v=>Math.round(v)):null, spots:S.spots};
+    const fmt=d=>d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+    note.innerHTML=`✓ Read <b>${S.count.toLocaleString()}</b> transactions (${fmt(S.min)} to ${fmt(S.max)}). Check the numbers below and edit anything. Card payments and transfers are left out.${S.earned?"":" No income found in this file, so add what you earned."}`;
+    e.target.value=""; render(); save();
+  }catch(err){ console.error(err); note.textContent="Something went wrong reading that file. You can still type your numbers below."; }
+});
 
 const PKEY="moneyWrapped2026photos";
 function savePhotos(){ try{ localStorage.setItem(PKEY,JSON.stringify(photoData)); }catch(e){} }
@@ -467,7 +709,7 @@ $("#hiPhotos").addEventListener("change",async e=>{ e.stopPropagation(); const f
   e.target.value=""; savePhotos(); photoNote(); render(); });
 $("#clearPhotos").onclick=()=>{ photos.me=null; photos.hi=[]; photoData.me=null; photoData.hi=[]; savePhotos(); photoNote(); render(); };
 
-let tmr; f.addEventListener("input",()=>{ clearTimeout(tmr); tmr=setTimeout(()=>{ render(); save(); },120); });
+let tmr; f.addEventListener("input",e=>{ if(state.demo && e.target.type!=="file"){ state.demo=false; state.csv=null; } clearTimeout(tmr); tmr=setTimeout(()=>{ render(); save(); },120); });
 f.addEventListener("change",()=>{ render(); save(); });
 load(); syncUI(); build();
 loadPhotos().then(()=>{ photoNote(); render(); });
